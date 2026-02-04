@@ -73,82 +73,59 @@ service cloud.firestore {
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
-    }
 
-    //-------------------------------------------------------------------------
-    // Quiz Rules
-    //-------------------------------------------------------------------------
+        /**
+         * @description Controls access to a user's custom quiz topics.
+         * @path /users/{userId}/topics/{topicId}
+         * @allow (create) An authenticated user `user-abc` can create a new topic under their own path.
+         * @deny (list) An authenticated user `user-abc` cannot list topics for `user-xyz`.
+         * @principle Restricts all topic operations (read, write, delete) to the owner of the data.
+         */
+        match /topics/{topicId} {
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            allow create: if isOwner(userId) && request.resource.data.userId == userId;
+            allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+            allow delete: if isExistingOwner(userId);
+        }
 
-    /**
-     * @description Controls access to a user's quizzes.
-     * @path /users/{userId}/quizzes/{quizId}
-     * @allow (create) An authenticated user `user-abc` can create a new quiz under their own path.
-     * @deny (list) An authenticated user `user-abc` cannot list quizzes for `user-xyz`.
-     * @principle Restricts all quiz operations (read, write, delete) to the owner of the data.
-     */
-    match /users/{userId}/quizzes/{quizId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
+        //-------------------------------------------------------------------------
+        // Quiz Rules
+        //-------------------------------------------------------------------------
 
-    //-------------------------------------------------------------------------
-    // Question Rules
-    //-------------------------------------------------------------------------
+        /**
+         * @description Controls access to a user's quizzes.
+         * @path /users/{userId}/quizzes/{quizId}
+         * @allow (create) An authenticated user `user-abc` can create a new quiz under their own path.
+         * @deny (list) An authenticated user `user-abc` cannot list quizzes for `user-xyz`.
+         * @principle Restricts all quiz operations (read, write, delete) to the owner of the data.
+         */
+        match /quizzes/{quizId} {
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            allow create: if isOwner(userId) && request.resource.data.userId == userId;
+            allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+            allow delete: if isExistingOwner(userId);
+        }
 
-    /**
-     * @description Controls access to questions within a user's quiz.
-     * @path /users/{userId}/quizzes/{quizId}/questions/{questionId}
-     * @allow (list) The owner `user-abc` can list all questions for one of their quizzes.
-     * @deny (get) A user cannot access a question document belonging to another user's quiz.
-     * @principle Ownership is inherited from the path. Access is restricted to the user who owns the parent quiz.
-     */
-    match /users/{userId}/quizzes/{quizId}/questions/{questionId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.quizId == quizId;
-      allow update: if isExistingOwner(userId) && request.resource.data.quizId == resource.data.quizId;
-      allow delete: if isExistingOwner(userId);
-    }
+        //-------------------------------------------------------------------------
+        // Chatbot Interaction Rules
+        //-------------------------------------------------------------------------
 
-    //-------------------------------------------------------------------------
-    // User Answer Rules
-    //-------------------------------------------------------------------------
-
-    /**
-     * @description Controls access to a user's answers for a specific question.
-     * @path /users/{userId}/quizzes/{quizId}/questions/{questionId}/userAnswers/{userAnswerId}
-     * @allow (create) The owner `user-abc` can create an answer to a question in their own quiz.
-     * @deny (update) A user cannot update an answer document in another user's quiz.
-     * @principle Validates relational integrity by ensuring the answer's `userId` and `questionId` match the document path on creation.
-     */
-    match /users/{userId}/quizzes/{quizId}/questions/{questionId}/userAnswers/{userAnswerId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId && request.resource.data.questionId == questionId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId && request.resource.data.questionId == resource.data.questionId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    //-------------------------------------------------------------------------
-    // Chatbot Interaction Rules
-    //-------------------------------------------------------------------------
-
-    /**
-     * @description Controls access to a user's private chatbot interactions.
-     * @path /users/{userId}/chatbotInteractions/{interactionId}
-     * @allow (create) An authenticated user `user-abc` can create a new chat message record.
-     * @deny (list) An authenticated user `user-abc` cannot list the chat history of `user-xyz`.
-     * @principle Restricts all chatbot history operations to the owner of the data.
-     */
-    match /users/{userId}/chatbotInteractions/{interactionId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+        /**
+         * @description Controls access to a user's private chatbot interactions.
+         * @path /users/{userId}/chatbotInteractions/{interactionId}
+         * @allow (create) An authenticated user `user-abc` can create a new chat message record.
+         * @deny (list) An authenticated user `user-abc` cannot list the chat history of `user-xyz`.
+         * @principle Restricts all chatbot history operations to the owner of the data.
+         */
+        match /chatbotInteractions/{interactionId} {
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            allow create: if isOwner(userId) && request.resource.data.userId == userId;
+            allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+            allow delete: if isExistingOwner(userId);
+        }
     }
   }
 }

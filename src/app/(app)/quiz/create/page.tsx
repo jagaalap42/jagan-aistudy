@@ -23,6 +23,9 @@ import {
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import * as Icons from 'lucide-react';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const availableIcons = [
   'Sigma', 'Globe', 'Dna', 'BookOpen', 'Code', 'Brain', 'Atom', 'FlaskConical', 'Milestone', 'Landmark', 'Palette', 'Music', 'Calculator',
@@ -37,18 +40,46 @@ const LucideIcon = ({ name, className }: { name: string; className?: string }) =
 
 export default function CreateQuizTopicPage() {
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
   const [topicName, setTopicName] = useState('');
   const [description, setDescription] = useState('');
   const [icon, setIcon] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you would save this data.
-    // For now, we just log it and redirect.
-    console.log({ topicName, description, icon });
-    // This is where you would typically save the new topic to your backend or state management.
-    // For this example, we'll just navigate back to the quiz page.
-    router.push('/quiz');
+    if (!user || !firestore) return;
+    
+    setIsSubmitting(true);
+
+    try {
+        const topicsCollection = collection(firestore, 'users', user.uid, 'topics');
+        await addDocumentNonBlocking(topicsCollection, {
+            name: topicName,
+            description,
+            icon,
+            userId: user.uid,
+        });
+
+        toast({
+            title: 'Topic Created!',
+            description: `"${topicName}" has been added to your quizzes.`,
+        });
+
+        router.push('/quiz');
+    } catch (error) {
+        console.error('Error creating topic: ', error);
+        toast({
+            variant: 'destructive',
+            title: 'Uh oh!',
+            description: 'Could not create topic. Please try again.',
+        })
+    } finally {
+        setIsSubmitting(false);
+    }
   };
 
   return (
@@ -104,8 +135,8 @@ export default function CreateQuizTopicPage() {
               </Select>
             </div>
             <div className="flex justify-end">
-              <Button type="submit" disabled={!topicName || !description || !icon}>
-                Create Topic
+              <Button type="submit" disabled={!topicName || !description || !icon || isSubmitting}>
+                {isSubmitting ? 'Creating...' : 'Create Topic'}
               </Button>
             </div>
           </form>

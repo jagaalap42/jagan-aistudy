@@ -1,3 +1,10 @@
+export type QuizTopic = {
+    id: string;
+    name: string;
+    description: string;
+    icon: string;
+}
+
 export type Quiz = {
   id: string;
   topic: string;
@@ -15,7 +22,7 @@ export type QuizQuestion = {
   explanation: string;
 };
 
-export const topics = [
+export const topics: QuizTopic[] = [
   {
     id: 'algebra',
     name: 'Algebra',
