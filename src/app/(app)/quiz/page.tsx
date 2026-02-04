@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { topics } from '@/lib/data';
 import * as Icons from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 
 const LucideIcon = ({ name, className }: { name: string; className?: string }) => {
   const Icon = (Icons as any)[name];
@@ -13,9 +14,17 @@ const LucideIcon = ({ name, className }: { name: string; className?: string }) =
 export default function QuizPage() {
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="font-headline text-3xl font-bold">Quizzes</h1>
-        <p className="text-muted-foreground">Choose a topic to test your knowledge.</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="font-headline text-3xl font-bold">Quizzes</h1>
+          <p className="text-muted-foreground">Choose a topic to test your knowledge or create your own.</p>
+        </div>
+        <Button asChild>
+          <Link href="/quiz/create">
+            <PlusCircle />
+            <span>Create Topic</span>
+          </Link>
+        </Button>
       </div>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {topics.map(topic => (
