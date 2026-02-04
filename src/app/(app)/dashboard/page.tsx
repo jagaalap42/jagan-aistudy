@@ -1,3 +1,4 @@
+'use client';
 import Link from 'next/link';
 import {
   Card,
@@ -19,14 +20,22 @@ import { ArrowUpRight, Bot, PenSquare } from 'lucide-react';
 import { quizHistory } from '@/lib/data';
 import { format } from 'date-fns';
 import PerformanceChart from '@/components/performance-chart';
+import { useDoc, useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export default function DashboardPage() {
   const recentQuizzes = [...quizHistory].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0, 3);
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [user, firestore]);
+  const { data: userProfile } = useDoc(userDocRef);
+
+  const displayName = userProfile?.name || user?.displayName || user?.email || 'User';
 
   return (
     <div className="flex flex-col gap-6">
       <div className="space-y-1.5">
-        <h1 className="font-headline text-3xl font-bold">Welcome Back, John!</h1>
+        <h1 className="font-headline text-3xl font-bold">Welcome Back, {displayName}!</h1>
         <p className="text-muted-foreground">Here's a snapshot of your learning journey.</p>
       </div>
 
