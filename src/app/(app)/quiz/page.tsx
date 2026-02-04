@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { topics as staticTopics, QuizTopic } from '@/lib/data';
-import *s as Icons from 'lucide-react';
+import * as Icons from 'lucide-react';
 import { PlusCircle } from 'lucide-react';
 import { useCollection, useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
