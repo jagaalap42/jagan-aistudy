@@ -1,0 +1,292 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account within the StudyBuddy AI application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "createdAt"
+      ]
+    },
+    "Quiz": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Quiz",
+      "type": "object",
+      "description": "Represents a quiz taken by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the quiz entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Quiz)"
+        },
+        "topic": {
+          "type": "string",
+          "description": "The topic of the quiz."
+        },
+        "score": {
+          "type": "number",
+          "description": "The score achieved on the quiz."
+        },
+        "dateTaken": {
+          "type": "string",
+          "description": "The date and time when the quiz was taken.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "topic",
+        "score",
+        "dateTaken"
+      ]
+    },
+    "Question": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Question",
+      "type": "object",
+      "description": "Represents a question in a quiz.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the question entity."
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Reference to Quiz. (Relationship: Quiz 1:N Question)"
+        },
+        "text": {
+          "type": "string",
+          "description": "The text of the question."
+        },
+        "correctAnswer": {
+          "type": "string",
+          "description": "The correct answer to the question."
+        }
+      },
+      "required": [
+        "id",
+        "quizId",
+        "text",
+        "correctAnswer"
+      ]
+    },
+    "UserAnswer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAnswer",
+      "type": "object",
+      "description": "Represents a user's answer to a specific question in a quiz.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user answer entity."
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Reference to Question. (Relationship: Question 1:N UserAnswer)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserAnswer)"
+        },
+        "answer": {
+          "type": "string",
+          "description": "The answer provided by the user."
+        },
+        "isCorrect": {
+          "type": "boolean",
+          "description": "Indicates whether the user's answer was correct."
+        }
+      },
+      "required": [
+        "id",
+        "questionId",
+        "userId",
+        "answer",
+        "isCorrect"
+      ]
+    },
+    "ChatbotInteraction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatbotInteraction",
+      "type": "object",
+      "description": "Represents an interaction between a user and the AI chatbot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chatbot interaction entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ChatbotInteraction)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the chatbot interaction.",
+          "format": "date-time"
+        },
+        "userMessage": {
+          "type": "string",
+          "description": "The message sent by the user to the chatbot."
+        },
+        "botResponse": {
+          "type": "string",
+          "description": "The response provided by the chatbot."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "timestamp",
+        "userMessage",
+        "botResponse"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Path-based ownership ensures only the authenticated user can access their data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/quizzes/{quizId}",
+        "definition": {
+          "entityName": "Quiz",
+          "schema": {
+            "$ref": "#/backend/entities/Quiz"
+          },
+          "description": "Stores quizzes taken by a user. Path-based ownership facilitates simple security rules based on user ID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "quizId",
+              "description": "The unique identifier for the quiz."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/quizzes/{quizId}/questions/{questionId}",
+        "definition": {
+          "entityName": "Question",
+          "schema": {
+            "$ref": "#/backend/entities/Question"
+          },
+          "description": "Stores questions associated with a quiz. This nested structure supports efficient data retrieval.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "quizId",
+              "description": "The unique identifier for the quiz."
+            },
+            {
+              "name": "questionId",
+              "description": "The unique identifier for the question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/quizzes/{quizId}/questions/{questionId}/userAnswers/{userAnswerId}",
+        "definition": {
+          "entityName": "UserAnswer",
+          "schema": {
+            "$ref": "#/backend/entities/UserAnswer"
+          },
+          "description": "Stores user answers to specific questions within a quiz. This nested structure allows tracking individual answers within a quiz and question context.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "quizId",
+              "description": "The unique identifier for the quiz."
+            },
+            {
+              "name": "questionId",
+              "description": "The unique identifier for the question."
+            },
+            {
+              "name": "userAnswerId",
+              "description": "The unique identifier for the user's answer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/chatbotInteractions/{interactionId}",
+        "definition": {
+          "entityName": "ChatbotInteraction",
+          "schema": {
+            "$ref": "#/backend/entities/ChatbotInteraction"
+          },
+          "description": "Stores chatbot interactions for each user. This structure enables personalized tracking and analysis of user-chatbot engagement.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "interactionId",
+              "description": "The unique identifier for the chatbot interaction."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the StudyBuddy AI application, focusing on secure user authentication, customizable quizzes, and AI chatbot interactions. The structure emphasizes Authorization Independence by using path-based ownership for user-specific data and avoiding `get()` calls in security rules. This ensures atomic operations and simplified debugging.\n\n*   **Users:** User data is stored under `/users/{userId}`. This path-based ownership simplifies security rules, ensuring only the authenticated user can access their data.\n*   **Quizzes:** Quizzes are stored under `/users/{userId}/quizzes/{quizId}` to maintain the 1:N relationship between users and quizzes. This structure enables simple security rules based on user ID.\n*   **Questions:** Questions associated with a quiz are stored under `/users/{userId}/quizzes/{quizId}/questions/{questionId}`. This nested structure reflects the quiz-question relationship and supports efficient data retrieval.\n*   **User Answers:** User answers to specific questions are stored under `/users/{userId}/quizzes/{quizId}/questions/{questionId}/userAnswers/{userAnswerId}`. This nested structure allows tracking individual answers within a quiz and question context.\n*   **Chatbot Interactions:** Chatbot interactions are stored under `/users/{userId}/chatbotInteractions/{interactionId}` to log each user's interactions with the AI chatbot. This structure enables personalized tracking and analysis of user-chatbot engagement.\n\nThis design supports the required QAPs (Rules are not Filters) by segregating data based on ownership and relationships, enabling secure list operations. Path-based ownership ensures that only authorized users can access specific documents. The absence of authorization dependencies eliminates the need for complex `get()` calls, leading to more efficient and secure rules."
+  }
+}
