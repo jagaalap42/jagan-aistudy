@@ -120,7 +120,7 @@ export const quizHistory: Quiz[] = [
     topic: 'Algebra',
     score: 2,
     total: 3,
-    timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    timestamp: "2024-07-29T10:00:00.000Z",
     questions: [
       {
         ...quizQuestions.algebra[0],
@@ -141,7 +141,7 @@ export const quizHistory: Quiz[] = [
     topic: 'World History',
     score: 2,
     total: 2,
-    timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+    timestamp: "2024-07-26T14:30:00.000Z",
     questions: [
         { ...quizQuestions['world-history'][0], userAnswer: '1945'},
         { ...quizQuestions['world-history'][1], userAnswer: 'Italy'}
@@ -152,7 +152,7 @@ export const quizHistory: Quiz[] = [
     topic: 'Biology',
     score: 1,
     total: 2,
-    timestamp: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+    timestamp: "2024-07-21T09:15:00.000Z",
     questions: [
         { ...quizQuestions.biology[0], userAnswer: 'Mitochondrion'},
         { ...quizQuestions.biology[1], userAnswer: 'Respiration'}
